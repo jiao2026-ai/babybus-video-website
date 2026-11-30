@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>妙妙巴士屋 · 儿童视频乐园（演示站）</title>
+<style>
+  :root{
+    --primary:#ffb300;
+    --primary-deep:#f59f00;
+    --sky:#4dc3ff;
+    --sky-deep:#2196d9;
+    --green:#7ed957;
+    --pink:#ff7eb3;
+    --purple:#a78bfa;
+    --ink:#3d2c1e;
+    --card:#ffffff;
+    --bg:#fff8e7;
+    --shadow:0 10px 24px rgba(190,140,20,.18);
+    --radius:22px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+  }
+
+  /* ===== 顶部 ===== */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:linear-gradient(180deg,#ffd54d,#ffb300);
+    box-shadow:0 4px 0 rgba(0,0,0,.06);
+  }
+  .header-inner{
+    max-width:1200px;margin:0 auto;padding:12px 20px;
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  }
+  .logo{display:flex;align-items:center;gap:12px;cursor:pointer;}
+  .logo svg{width:56px;height:56px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.15));}
+  .logo-text{line-height:1.15;}
+  .logo-text .name{font-size:24px;font-weight:800;letter-spacing:2px;color:#fff;text-shadow:0 2px 0 rgba(200,120,0,.4);}
+  .logo-text .slogan{font-size:12px;color:#7a5200;font-weight:600;}
+  .search-box{
+    flex:1;min-width:220px;display:flex;align-items:center;
+    background:#fff;border-radius:999px;padding:8px 18px;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.06);
+    border:3px solid #fff;
+    transition:border-color .2s;
+  }
+  .search-box:focus-within{border-color:var(--sky-deep);}
+  .search-box input{
+    flex:1;border:none;outline:none;font-size:16px;background:transparent;color:var(--ink);
+  }
+  .search-box svg{width:22px;height:22px;flex-shrink:0;}
+  .kid-badge{
+    background:#fff;color:var(--primary-deep);font-weight:800;font-size:14px;
+    padding:8px 16px;border-radius:999px;box-shadow:var(--shadow);white-space:nowrap;
+  }
+
+  /* ===== 横幅 ===== */
+  .banner{
+    max-width:1200px;margin:20px auto 0;padding:0 20px;
+  }
+  .banner-card{
+    position:relative;overflow:hidden;border-radius:var(--radius);
+    background:linear-gradient(120deg,var(--sky) 0%,var(--sky-deep) 55%,#7b6cf6 100%);
+    color:#fff;padding:34px 38px;display:flex;align-items:center;justify-content:space-between;
+    box-shadow:var(--shadow);
+  }
+  .banner-card h2{font-size:30px;font-weight:800;margin-bottom:8px;text-shadow:0 2px 6px rgba(0,0,0,.15);}
+  .banner-card p{font-size:15px;opacity:.92;max-width:520px;line-height:1.7;}
+  .banner-card .btn-go{
+    margin-top:16px;display:inline-block;background:#fff;color:var(--sky-deep);
+    font-weight:800;font-size:16px;padding:10px 26px;border-radius:999px;cursor:pointer;
+    border:none;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:transform .15s;
+  }
+  .banner-card .btn-go:hover{transform:scale(1.06);}
+  .banner-art{flex-shrink:0;display:flex;gap:6px;align-items:flex-end;}
+  .banner-art svg{width:110px;height:130px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.2));}
+
+  /* ===== 分类 ===== */
+  .cat-bar{
+    max-width:1200px;margin:26px auto 0;padding:0 20px;
+    display:flex;gap:10px;flex-wrap:wrap;
+  }
+  .cat-btn{
+    border:none;cursor:pointer;font-size:15px;font-weight:700;
+    padding:9px 22px;border-radius:999px;background:#fff;color:var(--ink);
+    box-shadow:0 3px 8px rgba(190,140,20,.12);transition:all .15s;
+  }
+  .cat-btn:hover{transform:translateY(-2px);}
+  .cat-btn.active{background:var(--primary);color:#fff;box-shadow:0 5px 14px rgba(245,159,0,.4);}
+
+  /* ===== 视频网格 ===== */
+  main{max-width:1200px;margin:18px auto 40px;padding:0 20px;}
+  .grid{
+    display:grid;gap:22px;
+    grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+  }
+  .video-card{
+    background:var(--card);border-radius:var(--radius);overflow:hidden;cursor:pointer;
+    box-shadow:0 4px 14px rgba(190,140,20,.12);transition:transform .18s,box-shadow .18s;
+    display:flex;flex-direction:column;
+  }
+  .video-card:hover{transform:translateY(-6px) scale(1.02);box-shadow:var(--shadow);}
+  .thumb{
+    position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .thumb svg{width:100%;height:100%;display:block;}
+  .play-overlay{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.12);opacity:0;transition:opacity .2s;
+  }
+  .video-card:hover .play-overlay{opacity:1;}
+  .play-btn{
+    width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.92);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .play-btn::after{
+    content:"";margin-left:5px;border-style:solid;
+    border-width:12px 0 12px 20px;border-color:transparent transparent transparent var(--primary-deep);
+  }
+  .duration{
+    position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;
+    font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;
+  }
+  .card-body{padding:14px 16px 16px;}
+  .card-title{font-size:16px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .card-meta{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:#8a7a66;}
+  .tag{
+    font-size:11.5px;font-weight:700;color:#fff;padding:3px 10px;border-radius:999px;
+  }
+  .empty-tip{
+    display:none;text-align:center;padding:60px 0;color:#b09a7c;font-size:17px;font-weight:600;
+  }
+
+  /* ===== 弹窗播放器 ===== */
+  .modal-mask{
+    position:fixed;inset:0;background:rgba(40,25,5,.6);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
+  }
+  .modal-mask.open{display:flex;}
+  .modal{
+    background:#fff;border-radius:26px;width:min(920px,100%);overflow:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,.35);animation:pop .25s ease;
+  }
+  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 22px;background:linear-gradient(90deg,#ffd54d,#ffb300);
+  }
+  .modal-head h3{font-size:18px;font-weight:800;color:#5c3d00;}
+  .close-btn{
+    width:38px;height:38px;border:none;border-radius:50%;background:#fff;cursor:pointer;
+    font-size:20px;font-weight:800;color:var(--primary-deep);box-shadow:0 2px 8px rgba(0,0,0,.15);
+    transition:transform .15s;
+  }
+  .close-btn:hover{transform:rotate(90deg);}
+  .player-wrap{position:relative;aspect-ratio:16/9;background:#000;}
+  .player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+
+  /* ===== 页脚 ===== */
+  footer{
+    background:#3d2c1e;color:#c9b291;
+    padding:34px 20px;text-align:center;font-size:13.5px;line-height:1.9;
+  }
+  footer b{color:#ffd54d;}
+  .disclaimer{
+    max-width:820px;margin:10px auto 0;padding:12px 18px;
+    background:rgba(255,255,255,.06);border-radius:14px;font-size:12.5px;color:#a8916f;
+  }
+
+  @media (max-width:640px){
+    .banner-card{flex-direction:column;text-align:center;padding:26px 22px;}
+    .banner-art svg{width:80px;height:96px;}
+    .logo-text .name{font-size:20px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo" onclick="location.reload()">
+      <!-- 原创自绘小熊猫 SVG -->
+      <svg viewBox="0 0 64 64" aria-label="妙妙巴士屋吉祥物">
+        <circle cx="32" cy="34" r="24" fill="#fff"/>
+        <circle cx="14" cy="18" r="9" fill="#3d2c1e"/>
+        <circle cx="50" cy="18" r="9" fill="#3d2c1e"/>
+        <circle cx="14" cy="18" r="4.5" fill="#7ed957"/>
+        <circle cx="50" cy="18" r="4.5" fill="#7ed957"/>
+        <ellipse cx="24" cy="30" rx="5" ry="7" fill="#3d2c1e"/>
+        <ellipse cx="40" cy="30" rx="5" ry="7" fill="#3d2c1e"/>
+        <circle cx="24" cy="31" r="2.6" fill="#fff"/>
+        <circle cx="40" cy="31" r="2.6" fill="#fff"/>
+        <circle cx="24.8" cy="31.8" r="1.2" fill="#3d2c1e"/>
+        <circle cx="40.8" cy="31.8" r="1.2" fill="#3d2c1e"/>
+        <ellipse cx="32" cy="38" rx="4" ry="3" fill="#3d2c1e"/>
+        <path d="M27 44 Q32 48 37 44" stroke="#3d2c1e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle cx="18" cy="40" r="3.4" fill="#ffb3c7" opacity=".8"/>
+        <circle cx="46" cy="40" r="3.4" fill="#ffb3c7" opacity=".8"/>
+      </svg>
+      <div class="logo-text">
+        <div class="name">妙妙巴士屋</div>
+        <div class="slogan">儿歌 · 动画 · 安全启蒙 小乐园</div>
+      </div>
+    </div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#b09a7c" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21" stroke-linecap="round"/></svg>
+      <input id="searchInput" type="text" placeholder="搜一搜想看的儿歌、动画吧" aria-label="搜索视频">
+    </div>
+    <div class="kid-badge">家长陪伴模式</div>
+  </div>
+</header>
+
+<div class="banner">
+  <div class="banner-card">
+    <div>
+      <h2>和奇奇妙妙一起出发啦</h2>
+      <p>精选儿歌童谣、安全教育动画与好习惯启蒙内容，边唱边学，快乐成长。点击下方卡片即可在线观看，建议家长陪同观看哦。</p>
+      <button class="btn-go" onclick="document.getElementById('videos').scrollIntoView()">开始观看</button>
+    </div>
+    <div class="banner-art">
+      <!-- 原创自绘小巴士 SVG -->
+      <svg viewBox="0 0 120 130" aria-label="小巴士">
+        <rect x="8" y="30" width="104" height="62" rx="16" fill="#ffd54d"/>
+        <rect x="18" y="42" width="26" height="20" rx="6" fill="#e8f6ff"/>
+        <rect x="50" y="42" width="26" height="20" rx="6" fill="#e8f6ff"/>
+        <rect x="82" y="42" width="20" height="20" rx="6" fill="#e8f6ff"/>
+        <rect x="18" y="68" width="84" height="10" rx="5" fill="#ffb300"/>
+        <circle cx="34" cy="98" r="14" fill="#3d2c1e"/>
+        <circle cx="34" cy="98" r="6.5" fill="#e8e2d8"/>
+        <circle cx="88" cy="98" r="14" fill="#3d2c1e"/>
+        <circle cx="88" cy="98" r="6.5" fill="#e8e2d8"/>
+        <circle cx="60" cy="18" r="10" fill="#fff"/>
+        <circle cx="56" cy="16" r="1.6" fill="#3d2c1e"/>
+        <circle cx="64" cy="16" r="1.6" fill="#3d2c1e"/>
+        <path d="M56 20 Q60 23 64 20" stroke="#3d2c1e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<div class="cat-bar" id="catBar">
+  <button class="cat-btn active" data-cat="全部">全部</button>
+  <button class="cat-btn" data-cat="儿歌童谣">儿歌童谣</button>
+  <button class="cat-btn" data-cat="安全教育">安全教育</button>
+  <button class="cat-btn" data-cat="好习惯">好习惯</button>
+  <button class="cat-btn" data-cat="学颜色">学颜色</button>
+  <button class="cat-btn" data-cat="交通工具">交通工具</button>
+  <button class="cat-btn" data-cat="英语启蒙">英语启蒙</button>
+</div>
+
+<main id="videos">
+  <div class="grid" id="grid"></div>
+  <div class="empty-tip" id="emptyTip">没有找到匹配的视频，换个关键词试试吧</div>
+</main>
+
+<!-- 播放弹窗 -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="modalTitle">视频播放</h3>
+      <button class="close-btn" id="closeBtn" aria-label="关闭">×</button>
+    </div>
+    <div class="player-wrap">
+      <iframe id="player" src="" title="视频播放器"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div><b>妙妙巴士屋</b> · 一个为小朋友打造的观看演示站</div>
+  <div>本站为前端演示作品，站内嵌入的视频均来自宝宝巴士（BabyBus）官方 YouTube 公开频道与播放列表，仅供学习交流使用。</div>
+  <div class="disclaimer">
+    声明：「宝宝巴士」「奇奇妙妙」「安全警长啦咘啦哆」等相关名称与视频内容的版权归 BABYBUS CO., Ltd 所有；
+    本站页面设计（吉祥物、插画、版式）为原创演示，未使用官方素材。如需观看完整内容，请访问官方网站
+    www.babybus.com 或官方应用商店下载「宝宝巴士」App。
+  </div>
+</footer>
+
+<script>
+/* 视频数据：embed 为官方公开播放列表 / 视频的 YouTube 嵌入地址 */
+const VIDEOS = [
+  {
+    title: "最热门经典儿歌合集：和奇奇妙妙一起唱",
+    cat: "儿歌童谣", tagColor: "#ff7eb3", duration: "播放列表",
+    views: "官方热播", art: "song",
+    embed: "https://www.youtube.com/embed/videoseries?list=PLvoafAnklPju_TBm9fE2H1MJt9SZ0t5k1"
+  },
+  {
+    title: "经典国语儿歌：宝宝开口唱不停",
+    cat: "儿歌童谣", tagColor: "#ff7eb3", duration: "播放列表",
+    views: "官方热播", art: "song",
+    embed: "https://www.youtube.com/embed/videoseries?list=PLvoafAnklPjsN8bWNrYHjo-wsuYVb6G5h"
+  },
+  {
+    title: "安全警长啦咘啦哆：热门守护故事",
+    cat: "安全教育", tagColor: "#4dc3ff", duration: "播放列表",
+    views: "官方热播", art: "police",
+    embed: "https://www.youtube.com/embed/videoseries?list=PLvoafAnklPjtU1G6okS9B6-AOKFXCscwH"
+  },
+  {
+    title: "汽车儿歌：听歌曲学认车，认识交通工具",
+    cat: "交通工具", tagColor: "#ffb300", duration: "播放列表",
+    views: "官方热播", art: "car",
+    embed: "https://www.youtube.com/embed/videoseries?list=PLvoafAnklPjtU1G6okS9B6-AOKFXCscwH"
+  },
+  {
+    title: "和奇奇妙妙一起学颜色：缤纷小课堂",
+    cat: "学颜色", tagColor: "#a78bfa", duration: "播放列表",
+    views: "官方热播", art: "color",
+    embed: "https://www.youtube.com/embed/videoseries?list=PLvoafAnklPjt5NP2TO6jkXe67-FmXJYG4"
+  },
+  {
+    title: "美食小当家：好习惯养成动画",
+    cat: "好习惯", tagColor: "#7ed957", duration: "播放列表",
+    views: "官方热播", art: "food",
+    embed: "https://www.youtube.com/embed/videoseries?list=PLvoafAnklPjs1FKYL4kQKpPIqdnSWZveh"
+  },
+  {
+    title: "一起来学颜色：奇奇妙妙缤纷冒险",
+    cat: "学颜色", tagColor: "#a78bfa", duration: "单集",
+    views: "官方精选", art: "color",
+    embed: "https://www.youtube.com/embed/ml14NqOZl_o"
+  },
+  {
+    title: "勇敢的消防车：认识救援小帮手",
+    cat: "交通工具", tagColor: "#ffb300", duration: "单集",
+    views: "官方精选", art: "fire",
+    embed: "https://www.youtube.com/embed/b5hiDzF4xHE"
+  },
+  {
+    title: "有趣的怪兽车来啦：和怪兽车一起玩",
+    cat: "交通工具", tagColor: "#ffb300", duration: "单集",
+    views: "官方精选", art: "monster",
+    embed: "https://www.youtube.com/embed/-I8Pil_Q50A"
+  },
+  {
+    title: "ABC 大冒险：边唱边学英文字母",
+    cat: "英语启蒙", tagColor: "#2ec4b6", duration: "单集",
+    views: "官方精选", art: "abc",
+    embed: "https://www.youtube.com/embed/_3RQhiY3oTU"
+  },
+  {
+    title: "雨停啦，去捉泥鳅：经典童谣小短剧",
+    cat: "儿歌童谣", tagColor: "#ff7eb3", duration: "单集",
+    views: "官方精选", art: "song",
+    embed: "https://www.youtube.com/embed/1cmTlZU-rIQ"
+  },
+  {
+    title: "好习惯儿歌：自己的事情自己做",
+    cat: "好习惯", tagColor: "#7ed957", duration: "播放列表",
+    views: "官方热播", art: "habit",
+    embed: "https://www.youtube.com/embed/videoseries?list=PLvoafAnklPju_TBm9fE2H1MJt9SZ0t5k1"
+  }
+];
+
+/* ===== 原创缩略图插画（纯 SVG 绘制） ===== */
+function thumbArt(kind, color){
+  const bg = {
+    song:  ["#ffe0ef","#ff7eb3"],
+    police:["#d9f1ff","#4dc3ff"],
+    car:   ["#fff3d6","#ffb300"],
+    color: ["#efe7ff","#a78bfa"],
+    food:  ["#e6f9df","#7ed957"],
+    habit: ["#e6f9df","#5cc947"],
+    fire:  ["#ffe4d6","#ff8a4c"],
+    monster:["#e2f6ff","#2ec4b6"],
+    abc:   ["#e0fbf7","#2ec4b6"]
+  }[kind] || ["#fff3d6","#ffb300"];
+
+  let fg = "";
+  switch(kind){
+    case "police":
+      fg = `<rect x="40" y="52" width="80" height="34" rx="10" fill="#fff"/>
+            <rect x="52" y="58" width="18" height="12" rx="3" fill="#9edcff"/>
+            <rect x="76" y="58" width="18" height="12" rx="3" fill="#9edcff"/>
+            <rect x="62" y="44" width="14" height="8" rx="3" fill="#ff5c5c"/>
+            <rect x="76" y="44" width="14" height="8" rx="3" fill="#3d6bff"/>
+            <circle cx="56" cy="90" r="9" fill="#2b2b2b"/><circle cx="56" cy="90" r="4" fill="#ddd"/>
+            <circle cx="106" cy="90" r="9" fill="#2b2b2b"/><circle cx="106" cy="90" r="4" fill="#ddd"/>`;
+      break;
+    case "car": case "fire":
+      fg = `<rect x="36" y="56" width="88" height="32" rx="12" fill="#fff"/>
+            <rect x="48" y="62" width="20" height="12" rx="3" fill="#bfe8ff"/>
+            <rect x="74" y="62" width="20" height="12" rx="3" fill="#bfe8ff"/>
+            ${kind==="fire" ? `<rect x="96" y="48" width="8" height="20" rx="3" fill="#ff5c5c"/>`
+                             : `<circle cx="100" cy="72" r="8" fill="#ffd54d"/>`}
+            <circle cx="56" cy="92" r="10" fill="#2b2b2b"/><circle cx="56" cy="92" r="4.5" fill="#ddd"/>
+            <circle cx="106" cy="92" r="10" fill="#2b2b2b"/><circle cx="106" cy="92" r="4.5" fill="#ddd"/>`;
+      break;
+    case "monster":
+      fg = `<rect x="34" y="50" width="92" height="40" rx="20" fill="#fff"/>
+            <circle cx="62" cy="66" r="7" fill="#2b2b2b"/><circle cx="62" cy="66" r="2.5" fill="#fff"/>
+            <circle cx="84" cy="66" r="7" fill="#2b2b2b"/><circle cx="84" cy="66" r="2.5" fill="#fff"/>
+            <path d="M62 78 Q73 86 84 78" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="128" cy="94" r="12" fill="#2b2b2b"/><circle cx="34" cy="94" r="12" fill="#2b2b2b"/>`;
+      break;
+    case "color":
+      fg = `<circle cx="60" cy="72" r="18" fill="#ff7eb3"/>
+            <circle cx="92" cy="60" r="18" fill="#7ed957"/>
+            <circle cx="100" cy="86" r="18" fill="#4dc3ff"/>
+            <circle cx="60" cy="72" r="6" fill="#fff"/>
+            <circle cx="92" cy="60" r="6" fill="#fff"/>
+            <circle cx="100" cy="86" r="6" fill="#fff"/>`;
+      break;
+    case "abc":
+      fg = `<text x="52" y="82" font-size="34" font-weight="800" fill="#fff" font-family="Arial">ABC</text>
+            <circle cx="46" cy="52" r="10" fill="#ffe27a"/>
+            <circle cx="118" cy="88" r="10" fill="#ffb38a"/>`;
+      break;
+    case "food":
+      fg = `<path d="M50 84 Q80 44 110 84 Z" fill="#fff"/>
+            <circle cx="80" cy="80" r="6" fill="#ff5c5c"/>
+            <path d="M56 84 Q80 58 104 84" stroke="#ffd54d" stroke-width="6" fill="none"/>`;
+      break;
+    case "habit":
+      fg = `<rect x="60" y="46" width="40" height="52" rx="8" fill="#fff"/>
+            <path d="M70 72 L78 80 L94 60" stroke="#5cc947" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      break;
+    default: /* song：音符 */
+      fg = `<path d="M86 44 L86 84" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+            <path d="M86 44 L112 52 L112 62 L86 54" fill="#fff"/>
+            <ellipse cx="78" cy="86" rx="10" ry="8" fill="#fff"/>
+            <circle cx="52" cy="56" r="9" fill="#ffe27a"/>
+            <circle cx="116" cy="88" r="7" fill="#9edcff"/>`;
+  }
+  return `<defs><linearGradient id="g_${kind}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs>
+    <rect width="160" height="96" fill="url(#g_${kind})"/>
+    ${fg}
+    <circle cx="18" cy="20" r="5" fill="#ffffff55"/>
+    <circle cx="142" cy="14" r="7" fill="#ffffff44"/>
+    <circle cx="136" cy="24" r="3" fill="#ffffff55"/>`;
+}
+
+/* ===== 渲染 ===== */
+const grid = document.getElementById("grid");
+const emptyTip = document.getElementById("emptyTip");
+let activeCat = "全部";
+
+function render(){
+  const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+  const list = VIDEOS.filter(v =>
+    (activeCat === "全部" || v.cat === activeCat) &&
+    (!kw || v.title.toLowerCase().includes(kw) || v.cat.toLowerCase().includes(kw))
+  );
+  grid.innerHTML = list.map((v,i) => `
+    <article class="video-card" data-idx="${VIDEOS.indexOf(v)}">
+      <div class="thumb">
+        <svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMid slice">${thumbArt(v.art, v.tagColor)}</svg>
+        <div class="play-overlay"><div class="play-btn"></div></div>
+        <span class="duration">${v.duration}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${v.title}</div>
+        <div class="card-meta">
+          <span class="tag" style="background:${v.tagColor}">${v.cat}</span>
+          <span>${v.views}</span>
+        </div>
+      </div>
+    </article>
+  `).join("");
+  emptyTip.style.display = list.length ? "none" : "block";
+}
+
+/* ===== 分类切换 ===== */
+document.getElementById("catBar").addEventListener("click", e => {
+  const btn = e.target.closest(".cat-btn");
+  if(!btn) return;
+  document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  activeCat = btn.dataset.cat;
+  render();
+});
+
+/* ===== 搜索 ===== */
+document.getElementById("searchInput").addEventListener("input", render);
+
+/* ===== 弹窗播放 ===== */
+const modalMask = document.getElementById("modalMask");
+const player = document.getElementById("player");
+const modalTitle = document.getElementById("modalTitle");
+
+grid.addEventListener("click", e => {
+  const card = e.target.closest(".video-card");
+  if(!card) return;
+  const v = VIDEOS[+card.dataset.idx];
+  modalTitle.textContent = v.title;
+  player.src = v.embed + (v.embed.includes("?") ? "&" : "?") + "autoplay=1&rel=0";
+  modalMask.classList.add("open");
+});
+
+function closeModal(){
+  modalMask.classList.remove("open");
+  player.src = "";
+}
+document.getElementById("closeBtn").addEventListener("click", closeModal);
+modalMask.addEventListener("click", e => { if(e.target === modalMask) closeModal(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeModal(); });
+
+render();
+</script>
+</body>
+</html>
